@@ -17,7 +17,7 @@ ASSET_ROOT: Final[Path] = Path(__file__).parent
 VERSION = "0.0.0-dev"  # Now updated by release workflow
 ISSUE_URL = "http://github.com/moralmunky/Home-Assistant-Mail-And-Packages"
 PLATFORM = "sensor"
-PLATFORMS = ["binary_sensor", "camera", "sensor"]
+PLATFORMS = ["binary_sensor", "camera", "geo_location", "sensor"]
 
 # Combined "All mailboxes" summary entry
 CONF_ENTRY_TYPE = "entry_type"
@@ -112,6 +112,7 @@ CONF_CUSTOM_DAYS = "custom_days"
 CONF_CUSTOM_SEARCH_RULES = "custom_search_rules"
 CONF_USPS_PLACEHOLDER = "usps_placeholder"
 CONF_EXCHANGE_MODE = "exchange_mode"
+CONF_LOCATE_COLLECTION_POINTS = "locate_collection_points"
 
 CUSTOM_SEARCH_RULES_WIKI_URL = (
     "https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/"
@@ -131,6 +132,14 @@ DEFAULT_SCAN_INTERVAL = 30
 DEFAULT_CUSTOM_DAYS = 3
 DEFAULT_VERIFY_SSL = True
 MAX_TRACKING_AGE_DAYS = 14
+
+# Parcels waiting at UK pickup points and lockers
+COLLECT_SENSOR = "parcels_to_collect"
+COLLECT_DETAILS = "parcels_to_collect_details"
+# Pickup points hold parcels for 7 (DPD, InPost) to 18 (Royal Mail) days;
+# notices older than this are no longer searched.
+COLLECTION_LOOKBACK_DAYS = 14
+DEFAULT_LOCATE_COLLECTION_POINTS = False
 DEFAULT_GIF_FILE_NAME = "mail_today.gif"
 DEFAULT_AMAZON_FWDS = "(none)"
 DEFAULT_ALLOW_EXTERNAL = False
@@ -422,6 +431,24 @@ SENSOR_DATA = {
         "body_count": True,
     },
     "usps_tracking": {"pattern": ["9[2345]\\d{15,26}"]},
+    # Parcels waiting at UK pickup points and lockers ("ready to collect").
+    # Parsed by shippers/generic/collection.py; Evri's "Thanks for collecting"
+    # notice removes a parcel from the list.
+    "parcels_to_collect": {
+        "email": [
+            "do-not-reply@evri.com",
+            "yourdelivery@dpd.co.uk",
+            "yourdelivery@dpdlocal.co.uk",
+            "no-reply@royalmail.com",
+            "inpost@inpost.co.uk",
+        ],
+        "subject": [
+            "is ready to collect",
+            "is ready for you to collect",
+            "ready for collection",
+            "Thanks for collecting",
+        ],
+    },
     # Note: Only verified email addresses are matched here; display names
     # (e.g. 'USPS Informed Delivery') are excluded to prevent IMAP spoofing.
     "usps_mail": {
@@ -1679,6 +1706,12 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:package-variant-closed",
         key="usps_packages",
+    ),
+    "parcels_to_collect": SensorEntityDescription(
+        name="Mail Parcels To Collect",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:storefront-outline",
+        key="parcels_to_collect",
     ),
     "usps_pickup": SensorEntityDescription(
         name="Mail USPS Scheduled Pickup",

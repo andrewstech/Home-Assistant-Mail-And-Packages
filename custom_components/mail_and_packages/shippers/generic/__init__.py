@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import email
 import logging
 from email.header import decode_header
@@ -19,7 +20,12 @@ from custom_components.mail_and_packages.const import (
     ATTR_EMAIL,
     ATTR_SUBJECT,
     ATTR_TRACKING,
+    COLLECT_DETAILS,
+    COLLECT_SENSOR,
+    COLLECTION_LOOKBACK_DAYS,
     CONF_CUSTOM_SEARCH_RULES,
+    CONF_LOCATE_COLLECTION_POINTS,
+    DEFAULT_LOCATE_COLLECTION_POINTS,
     SENSOR_DATA,
 )
 from custom_components.mail_and_packages.shippers.base import Shipper
@@ -37,6 +43,7 @@ from custom_components.mail_and_packages.utils.shipper import (
 )
 
 from .batch import GenericBatchMixin
+from .collection import async_add_locations, parse_collection, summarize_collections
 from .helpers import (
     SearchContext,
     _find_carrier_number,
@@ -173,6 +180,61 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
                             events.append(event)
         return summarize_pickups(events, dt_util.now().date())
 
+    async def _collection_details(self, account, cache, found_data) -> dict:
+        """Read matched collection notices and list parcels still waiting."""
+        events = []
+        for ids in found_data:
+            for email_id in ids.split():
+                _, messages = (
+                    await cache.fetch(email_id, "(RFC822)", shipper=COLLECT_SENSOR)
+                    if cache
+                    else await email_fetch(account, email_id, "(RFC822)")
+                )
+                for raw_message in messages:
+                    if isinstance(raw_message, (bytes, bytearray)):
+                        if event := parse_collection(bytes(raw_message)):
+                            events.append(event)
+        parcels = summarize_collections(events, dt_util.now().date())
+        if self.config.get(
+            CONF_LOCATE_COLLECTION_POINTS, DEFAULT_LOCATE_COLLECTION_POINTS
+        ):
+            await async_add_locations(self.hass, parcels)
+        return {"parcels": parcels}
+
+    def _search_date_for(
+        self, sensor_type: str, date: str, since_date: str | None
+    ) -> str:
+        """Return the oldest date to search for this sensor's emails."""
+        if sensor_type == COLLECT_SENSOR:
+            # Parcels wait at a pickup point for days, longer than the
+            # configured delivery window, so collection notices get their own.
+            return (
+                dt_util.now() - dt.timedelta(days=COLLECTION_LOOKBACK_DAYS)
+            ).strftime("%d-%b-%Y")
+        return self._determine_search_date(sensor_type, date, since_date)
+
+    async def _apply_details(
+        self,
+        sensor_type: str,
+        account: IMAP4_SSL,
+        cache: EmailCache | None,
+        found_data: list,
+        result: dict[str, Any],
+        count: int,
+    ) -> int:
+        """Add per-message details for sensors that need them; return the count."""
+        if sensor_type == "usps_pickup":
+            result["usps_pickup_details"] = await self._pickup_details(
+                account, cache, found_data
+            )
+            return result["usps_pickup_details"]["packages"] or 0
+        if sensor_type == COLLECT_SENSOR:
+            result[COLLECT_DETAILS] = await self._collection_details(
+                account, cache, found_data
+            )
+            return len(result[COLLECT_DETAILS]["parcels"])
+        return count
+
     async def process(
         self,
         account: IMAP4_SSL,
@@ -210,7 +272,7 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
 
         forwarding_header, email_addresses = self._resolve_forwarding(email_addresses)
         is_delivered = sensor_type.endswith("_delivered")
-        search_date = self._determine_search_date(sensor_type, date, since_date)
+        search_date = self._search_date_for(sensor_type, date, since_date)
         result: dict[str, Any] = {ATTR_COUNT: 0, ATTR_TRACKING: []}
 
         if not email_addresses:
@@ -264,11 +326,9 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
         if is_delivered and not image_found:
             image_found = await self._fetch_carrier_photo(shipper_cfg, result)
 
-        if sensor_type == "usps_pickup":
-            result["usps_pickup_details"] = await self._pickup_details(
-                account, cache, found_data
-            )
-            count = result["usps_pickup_details"]["packages"] or 0
+        count = await self._apply_details(
+            sensor_type, account, cache, found_data, result, count
+        )
 
         if sensor_type == "shopify_delivered":
             count = await self._apply_shopify_store_merge(

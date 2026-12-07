@@ -71,6 +71,10 @@ Generic-carrier exception sensors follow the same matching pattern by **tracking
 - **`sensor.mail_deliveries_message`**: Formatted summary text for notifications and Lovelace dashboard cards.
 - **`sensor.mail_updated`**: Diagnostic timestamp of the last successful mailbox scan.
 
+### Parcels To Collect (UK pickup points)
+- **`parcels_to_collect`** ("Mail Parcels To Collect", opt-in): Counts parcels waiting at a pickup point (Evri ParcelShop/locker, DPD Pickup shop, Royal Mail Post Office, InPost locker). The `parcels` attribute lists carrier, tracking, pickup point, postcode and collect-by date. Unlike the delivered sensors it is not a same-day count: it searches the last 14 days regardless of `custom_days`, removes a parcel when its "collected" email arrives (Evri only) or its collect-by date passes, and keeps a later reminder in place of the earlier notice. These notices are deliberately **not** counted by the per-carrier delivered sensors, because the parcel is not at the door.
+- **Pickup point map** (`geo_location` platform): With the opt-in "Look up pickup point locations" option, postcodes are geocoded through postcodes.io (cached in memory, never on by default) and each pickup point holding parcels becomes a transient `geo_location` entity with source `mail_and_packages`. See [uk-carriers.md](uk-carriers.md).
+
 ---
 
 ## 3. Why General "Shipped / In-Transit" Packages Are Not Tracked
@@ -185,6 +189,7 @@ Delivery-confirmation support is **not** uniform across carriers. This matrix st
 | **PledgeBox** | In-transit only / **No** — no `pledgebox_delivered` yet; a genuine delivered sample is still needed | No | No | Marketplace-style source: the relayed carrier number dedupes against carrier mail (carrier wins); full 4PX numbers are attributed to 4PX |
 | **4PX** | In-transit only (via PledgeBox attribution) / **No** — no `fourpx_delivered` yet | No | No | Receives 4PX packages attributed from PledgeBox mail; no direct 4PX email format is sample-backed yet, so the sensors perform no IMAP search of their own |
 | **Post AT / REWE Lieferservice** | Yes / Yes | No — `post_at_exception` / `rewe_lieferservice_exception` exist only as empty placeholders | No | — |
+| **Evri / DPD UK / Royal Mail / InPost UK** | Yes / Yes (InPost: ready-for-collection only, via `parcels_to_collect`) | No | No — ready-to-collect notices go to `parcels_to_collect`; only Evri's "collected" email removes a parcel early | Pickup points grouped by postcode + name |
 | **All other supported carriers** | Yes / Yes (per `SENSOR_DATA`) | No — no exception entries | No | — |
 
 Known gaps, stated plainly:

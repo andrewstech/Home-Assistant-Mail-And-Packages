@@ -65,6 +65,8 @@ from .const import (
     ATTR_TRACKING_NUM,
     ATTR_UNSCANNED_PIECES,
     ATTR_USPS_IMAGE,
+    COLLECT_DETAILS,
+    COLLECT_SENSOR,
     CONF_ALLOW_EXTERNAL,
     CONF_PATH,
     DOMAIN,
@@ -227,6 +229,8 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
 
         if self.type == "usps_pickup":
             attr.update(data.get("usps_pickup_details") or {})
+        if self.type == COLLECT_SENSOR:
+            attr.update(data.get(COLLECT_DETAILS) or {"parcels": []})
 
         if "Amazon" in self._name:
             self._add_amazon_attributes(attr, data)

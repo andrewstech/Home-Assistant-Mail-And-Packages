@@ -40,6 +40,7 @@ from custom_components.mail_and_packages.const import (
     CONF_GENERIC_CUSTOM_IMG,
     CONF_IMAP_SECURITY,
     CONF_IMAP_TIMEOUT,
+    CONF_LOCATE_COLLECTION_POINTS,
     CONF_POST_DE_CUSTOM_IMG,
     CONF_SCAN_INTERVAL,
     CONF_UPS_CUSTOM_IMG,
@@ -48,6 +49,7 @@ from custom_components.mail_and_packages.const import (
     CONF_WALMART_CUSTOM_IMG,
     DEFAULT_CUSTOM_DAYS,
     DEFAULT_EXCHANGE_MODE,
+    DEFAULT_LOCATE_COLLECTION_POINTS,
     DEFAULT_USPS_PLACEHOLDER,
     DEFAULT_VERIFY_SSL,
 )
@@ -263,6 +265,10 @@ def _build_step_2_schema(
                     (CONF_EXCHANGE_MODE, DEFAULT_EXCHANGE_MODE),
                     (CONF_GENERATE_GRID, False),
                     (CONF_GENERATE_MP4, False),
+                    (
+                        CONF_LOCATE_COLLECTION_POINTS,
+                        DEFAULT_LOCATE_COLLECTION_POINTS,
+                    ),
                     (CONF_USPS_PLACEHOLDER, DEFAULT_USPS_PLACEHOLDER),
                     (CONF_ALLOW_EXTERNAL, False),
                     (CONF_CUSTOM_IMG, False),

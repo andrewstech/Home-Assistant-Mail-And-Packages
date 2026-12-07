@@ -1,0 +1,51 @@
+# Mail and Packages: parcels to collect
+#
+# A dashboard view showing UK pickup points (ParcelShops, Post Offices,
+# DPD Pickup shops and InPost lockers) that hold parcels for you.
+#
+# Requirements:
+#   - the "Mail Parcels To Collect" sensor is selected in the integration
+#   - "Look up pickup point locations for the map" is enabled in its options
+#
+# Paste this view under `views:` in a dashboard's raw configuration editor.
+# If your mailbox has several Mail and Packages entries, adjust the
+# sensor.mail_parcels_to_collect entity id below.
+
+title: Parcels to collect
+path: parcels-to-collect
+icon: mdi:storefront-outline
+type: sections
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Pickup points
+      - type: map
+        geo_location_sources:
+          - mail_and_packages
+        entities:
+          - zone.home
+        hours_to_show: 0
+        grid_options:
+          columns: full
+          rows: 8
+  - type: grid
+    cards:
+      - type: heading
+        heading: Waiting to be collected
+      - type: tile
+        entity: sensor.mail_parcels_to_collect
+        name: Parcels to collect
+      - type: markdown
+        content: |
+          {% set parcels = state_attr('sensor.mail_parcels_to_collect', 'parcels') or [] %}
+          {% if parcels %}
+          {% for p in parcels | sort(attribute='collect_by', reverse=false) %}
+          **{{ p.carrier_name }}** at **{{ p.location }}** ({{ p.postcode }})
+          {%- if p.collect_by %} · collect by {{ as_timestamp(p.collect_by) | timestamp_custom('%a %-d %b') }}{% endif %}
+          {%- if p.tracking %}<br><small>{{ p.tracking }}</small>{% endif %}
+
+          {% endfor %}
+          {% else %}
+          Nothing waiting to be collected.
+          {% endif %}
