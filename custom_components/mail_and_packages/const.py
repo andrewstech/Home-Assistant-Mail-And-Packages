@@ -554,6 +554,7 @@ SENSOR_DATA = {
         "email": [
             "donotreply_odd@dhl.com",
             "NoReply.ODD@dhl.com",
+            "noreplyodd@dhl.com",
             "noreply@dhl.de",
             "no-reply@dhl.de",
             "paketankuendigung@dhl.de",
@@ -598,6 +599,7 @@ SENSOR_DATA = {
         "email": [
             "donotreply_odd@dhl.com",
             "NoReply.ODD@dhl.com",
+            "noreplyodd@dhl.com",
             "noreply@dhl.de",
             "no-reply@dhl.de",
             "paketankuendigung@dhl.de",
@@ -689,6 +691,8 @@ SENSOR_DATA = {
     },
     "royal_delivering": {
         "email": ["no-reply@royalmail.com"],
+        # "to be delivered today" also matches the current
+        # "Your parcel from <shop> is due to be delivered today".
         "subject": ["is on its way", "to be delivered today"],
     },
     "royal_packages": {},
@@ -806,19 +810,33 @@ SENSOR_DATA = {
         ],
     },
     # DPD UK
-    # No delivered-email pattern is registered until a genuine sample is available.
-    "dpd_uk_delivered": {},
+    "dpd_uk_delivered": {
+        "email": [
+            "yourdelivery@dpd.co.uk",
+            "yourdelivery@dpdlocal.co.uk",
+        ],
+        # "Great news, your <shop> parcel has been delivered"
+        "subject": [
+            "parcel has been delivered",
+        ],
+    },
     "dpd_uk_delivering": {
         "email": [
             "yourorder@dpd.co.uk",
             "yourdelivery@dpd.co.uk",
+            "yourdelivery@dpdlocal.co.uk",
         ],
         "subject": [
             "order will be delivered today between",
         ],
     },
     "dpd_uk_packages": {},
-    "dpd_uk_tracking": {},
+    # "Your parcel: 1234 5678 901 234" (14 digits in 4-4-3-3 groups).
+    # Whitespace is matched with \s so the DHL "split on space" rule in
+    # get_tracking() does not apply to this pattern.
+    "dpd_uk_tracking": {
+        "pattern": ["(?<!\\d)(\\d{4}\\s\\d{4}\\s\\d{3}\\s\\d{3})(?!\\d)"]
+    },
     # DPD
     "dpd_delivered": {
         "email": [
@@ -921,11 +939,19 @@ SENSOR_DATA = {
     # Evri
     "evri_delivered": {
         "email": ["do-not-reply@evri.com"],
-        "subject": ["successfully delivered"],
+        "subject": [
+            "successfully delivered",
+            # Current format: "We've delivered your <shop> parcel"
+            "delivered your",
+        ],
     },
     "evri_delivering": {
         "email": ["do-not-reply@evri.com"],
-        "subject": ["is now with your local Evri courier for delivery"],
+        "subject": [
+            "is now with your local Evri courier for delivery",
+            # Current format: "Your <shop> parcel is out for delivery"
+            "parcel is out for delivery",
+        ],
     },
     "evri_packages": {},
     "evri_tracking": {"pattern": ["H[0-9A-Z]{15}"]},

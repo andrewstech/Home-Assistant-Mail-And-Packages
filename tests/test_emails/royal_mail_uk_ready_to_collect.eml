@@ -1,0 +1,9 @@
+From: Royal Mail <no-reply@royalmail.com>
+To: testuser@fake.email
+Subject: Your Example Shop parcel is ready to collect
+Date: Thu, 04 Jun 2026 08:06:10 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+<html><body><table><tr><td>Hi Test User Your parcel from <b>Example Shop</b> is ready to collect* from: <b>Exampletown Post Office [EC1A 1BB] </b></td></tr><tr><td>Bring ID &amp; this email</td></tr><tr><td>*if you've already collected your parcel, please ignore this reminder.</td></tr><tr><td>Want to track your parcel?</td></tr><tr><td>AB987654321GB</td></tr><tr><td><a href="https://ryml.me/?AB987654321GB">Track Parcel</a></td></tr></table></body></html>

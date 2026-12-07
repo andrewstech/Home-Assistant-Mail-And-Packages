@@ -1,0 +1,9 @@
+From: Royal Mail <no-reply@royalmail.com>
+To: testuser@fake.email
+Subject: Your parcel from Example Shop is due to be delivered today
+Date: Thu, 04 Jun 2026 08:06:10 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+<html><body><table><tr><td>Hi Test User Your parcel from Example Shop is due to be delivered: <b>Today, Thursday, 4 June 2026</b> Delivery is estimated between: <b>10:45am</b> and <b>2:45pm</b></td></tr><tr><td>Want to track your parcel?</td></tr><tr><td>AB123456789GB</td></tr><tr><td><a href="https://ryml.me/?AB123456789GB">Track Parcel</a></td></tr></table></body></html>

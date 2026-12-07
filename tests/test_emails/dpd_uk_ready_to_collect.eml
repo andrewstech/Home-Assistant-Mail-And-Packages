@@ -1,0 +1,9 @@
+From: Example Shop <yourdelivery@dpd.co.uk>
+To: testuser@fake.email
+Subject: Your Example Shop parcel is ready for you to collect from Example Post Office
+Date: Thu, 04 Jun 2026 08:06:10 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+<html><body><table><tr><td>Yay, it's here!</td></tr><tr><td>Your Example Shop parcel is waiting for you at your DPD Pickup Shop</td></tr><tr><td>Example Post Office<br>1 High Street<br>Exampletown<br>SW1A 1AA</td></tr><tr><td><b>PICKUP PASS</b> To collect from your DPD Pickup Shop <b>you will need this QR code</b></td></tr><tr><td><b>No. of parcels: </b> 1</td></tr><tr><td><b>Available to pickup until </b></td></tr><tr><td>Thursday 11th Jun</td></tr><tr><td>Your parcel: 1234 5678 901 299</td></tr></table></body></html>

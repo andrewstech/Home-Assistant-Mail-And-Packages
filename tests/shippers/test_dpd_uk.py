@@ -45,14 +45,14 @@ def test_dpd_uk_registration():
     assert sensor_keys <= SENSOR_TYPES.keys()
     assert "dpd_uk_tracking" in SENSOR_DATA
     assert "dpd_uk" in SHIPPERS
-    assert SENSOR_DATA["dpd_uk_delivered"] == {}
-    assert SENSOR_DATA["dpd_uk_tracking"] == {}
+    assert SENSOR_DATA["dpd_uk_delivered"]["subject"] == ["parcel has been delivered"]
+    assert SENSOR_DATA["dpd_uk_tracking"]["pattern"]
     assert SENSOR_DATA["dpd_com_pl_tracking"]["pattern"] == ["\\d{13}[A-Z0-9]{1,2}"]
 
 
 @pytest.mark.asyncio
 async def test_dpd_uk_delivery_day_email(hass, mock_imap):
-    """A delivery-day email is counted without persistent tracking."""
+    """A delivery-day email is counted with its DPD parcel number."""
     email_content = _dpd_uk_email(
         "Your Samsung order will be delivered today between 14:39 - 15:39"
     )
@@ -67,7 +67,7 @@ async def test_dpd_uk_delivery_day_email(hass, mock_imap):
     )
 
     assert result[ATTR_COUNT] == 1
-    assert result[ATTR_TRACKING] == []
+    assert result[ATTR_TRACKING] == ["1234 5678 901 234"]
 
 
 @pytest.mark.asyncio
@@ -96,6 +96,7 @@ def test_dpd_uk_sender_addresses_are_scoped():
     assert SENSOR_DATA["dpd_uk_delivering"]["email"] == [
         "yourorder@dpd.co.uk",
         "yourdelivery@dpd.co.uk",
+        "yourdelivery@dpdlocal.co.uk",
     ]
     assert "shop@example.com" not in SENSOR_DATA["dpd_uk_delivering"]["email"]
 
